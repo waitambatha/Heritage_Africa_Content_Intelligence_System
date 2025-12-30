@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heritage Africa - Content Intelligence System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body class="min-h-screen bg-gray-100">
+    <div class="max-w-4xl mx-auto py-12 px-6">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-900 mb-4">Heritage Africa</h1>
+            <p class="text-xl text-gray-600 mb-2">Content Intelligence System</p>
+            <p class="text-sm text-gray-500">All-Opus Architecture for Customer Inquiry Analysis</p>
+        </div>
+
+        <!-- Main Navigation -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <!-- Submit Question -->
+            <div class="bg-white rounded-lg shadow-md p-6 border-2 border-gray-300">
+                <div class="flex items-center mb-4">
+                    <i data-lucide="plus-circle" class="w-8 h-8 text-green-600 mr-3"></i>
+                    <h2 class="text-xl font-bold text-gray-900">Submit Question</h2>
+                </div>
+                <p class="text-gray-600 mb-4">Add new customer inquiries for AI analysis and human review.</p>
+                <a href="/api/v1/submit/" class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors">
+                    <i data-lucide="arrow-right" class="w-4 h-4 mr-2"></i>
+                    Add Question
+                </a>
+            </div>
+
+            <!-- Human Review Interface -->
+            <div class="bg-white rounded-lg shadow-md p-6 border-2 border-gray-300">
+                <div class="flex items-center mb-4">
+                    <i data-lucide="user-check" class="w-8 h-8 text-purple-600 mr-3"></i>
+                    <h2 class="text-xl font-bold text-gray-900">Human Review Interface</h2>
+                </div>
+                <p class="text-gray-600 mb-4">Review and validate AI interpretations of customer inquiries.</p>
+                <a href="/api/v1/review/interface/" class="inline-flex items-center px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700 transition-colors">
+                    <i data-lucide="arrow-right" class="w-4 h-4 mr-2"></i>
+                    Start Review
+                </a>
+            </div>
+
+            <!-- System Statistics -->
+            <div class="bg-white rounded-lg shadow-md p-6 border-2 border-gray-300">
+                <div class="flex items-center mb-4">
+                    <i data-lucide="bar-chart-3" class="w-8 h-8 text-blue-600 mr-3"></i>
+                    <h2 class="text-xl font-bold text-gray-900">System Statistics</h2>
+                </div>
+                <p class="text-gray-600 mb-4">View system performance metrics and review statistics.</p>
+                <a href="/api/v1/stats/" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                    <i data-lucide="arrow-right" class="w-4 h-4 mr-2"></i>
+                    View Stats
+                </a>
+            </div>
+        </div>
+
+        <!-- API Endpoints -->
+        <div class="bg-white rounded-lg shadow-md p-6 border-2 border-gray-300 mb-8">
+            <div class="flex items-center mb-4">
+                <i data-lucide="code" class="w-8 h-8 text-green-600 mr-3"></i>
+                <h2 class="text-xl font-bold text-gray-900">API Endpoints</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-2">Analysis</h3>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">POST /api/v1/analyze/</code></li>
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">POST /api/v1/complete/</code></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-2">Review System</h3>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">GET /api/v1/review/queue/</code></li>
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">GET /api/v1/inquiries/</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Status -->
+        <div id="system-status" class="bg-white rounded-lg shadow-md p-6 border-2 border-gray-300">
+            <div class="flex items-center mb-4">
+                <i data-lucide="activity" class="w-8 h-8 text-orange-600 mr-3"></i>
+                <h2 class="text-xl font-bold text-gray-900">System Status</h2>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="status-grid">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-gray-900" id="total-inquiries">-</div>
+                    <div class="text-sm text-gray-600">Total Inquiries</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-gray-900" id="reviewed-count">-</div>
+                    <div class="text-sm text-gray-600">Reviewed</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-gray-900" id="avg-confidence">-</div>
+                    <div class="text-sm text-gray-600">Avg Confidence</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-gray-900" id="review-rate">-</div>
+                    <div class="text-sm text-gray-600">Review Rate</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Load system statistics
+        async function loadSystemStats() {
+            try {
+                const response = await fetch('/api/v1/stats/');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('total-inquiries').textContent = data.total_inquiries || 0;
+                    document.getElementById('reviewed-count').textContent = data.reviewed_inquiries || 0;
+                    document.getElementById('avg-confidence').textContent = (data.average_confidence || 0).toFixed(2);
+                    document.getElementById('review-rate').textContent = ((data.review_rate || 0) * 100).toFixed(1) + '%';
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Load stats on page load
+        document.addEventListener('DOMContentLoaded', loadSystemStats);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Travel Advisor Review Interface</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    .line-clamp-6 {
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 6;
+      -webkit-box-orient: vertical;
+    }
+    
+    /* Interpretation pills */
+    .interpretation-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .interpretation-pill {
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      border: 2px solid #d1d5db;
+      background-color: white;
+      color: #4b5563;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    
+    .interpretation-pill:hover {
+      border-color: #9ca3af;
+      background-color: #f9fafb;
+    }
+    
+    .interpretation-pill.selected {
+      border-color: #7c3aed;
+      background-color: #7c3aed;
+      color: white;
+      font-weight: 600;
+    }
+    
+    .interpretation-pill.selected::before {
+      content: "✓ ";
+      font-size: 0.75rem;
+    }
+    
+    /* Special pills for MULTIPLE and OTHER */
+    .interpretation-pill.special {
+      border-color: #f59e0b;
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+    
+    .interpretation-pill.special.selected {
+      border-color: #d97706;
+      background-color: #d97706;
+      color: white;
+    }
+    
+    /* Star rating styles */
+    .star-rating {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .stars-container {
+      display: flex;
+      gap: 0.25rem;
+      align-items: center;
+    }
+    
+    .star {
+      color: #d1d5db;
+      cursor: pointer;
+      transition: color 0.2s ease;
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+    
+    .star:hover {
+      color: #fbbf24;
+    }
+    
+    .star.active {
+      color: #f59e0b;
+    }
+    
+    .star-label {
+      font-size: 0.875rem;
+      color: #4b5563;
+      margin-left: 0.75rem;
+      font-weight: 500;
+    }
+    
+    .star-description {
+      font-size: 0.75rem;
+      color: #6b7280;
+      padding: 0.5rem;
+      background-color: #f9fafb;
+      border-radius: 0.375rem;
+      margin-top: 0.25rem;
+      min-height: 2.5rem;
+      display: flex;
+      align-items: center;
+    }
+
+    
+    .rating-category {
+      margin-bottom: 1rem;
+    }
+    
+    .rating-category-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 0.5rem;
+    }
+    
+    .rating-category-subtitle {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-bottom: 0.75rem;
+    }
+    
+    /* Teaching value specific styles */
+    .teaching-stars {
+      margin-top: 0.5rem;
+    }
+    
+    /* Pattern pills */
+    .pattern-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .pattern-pill {
+      padding: 0.375rem 0.75rem;
+      border-radius: 9999px;
+      border: 2px solid #d1d5db;
+      background-color: white;
+      color: #4b5563;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    
+    .pattern-pill:hover {
+      border-color: #9ca3af;
+      background-color: #f9fafb;
+    }
+    
+    .pattern-pill.multi-selected {
+      border-color: #dc2626;
+      background-color: #fef2f2;
+      color: #991b1b;
+      font-weight: 600;
+    }
+    
+    .pattern-pill.multi-selected::before {
+      content: "✓ ";
+      font-size: 0.625rem;
+      margin-right: 0.25rem;
+    }
+    
+    /* Quality rating definitions */
+    .quality-definitions {
+      margin-top: 1rem;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 1rem;
+    }
+    
+    .definition-item {
+      display: none;
+      padding: 0.5rem;
+      border-radius: 0.375rem;
+      background-color: #f9fafb;
+      border-left: 3px solid #7c3aed;
+    }
+    
+    .definition-item.active {
+      display: block;
+    }
+
+    /* New: Engagement signal tracking */
+    .engagement-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-100">
+
+<div class="max-w-5xl mx-auto">
+
+  <!-- Header -->
+  <div class="bg-white border-b-2 border-gray-300">
+    <div class="px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-6">
+        <h1 id="review-title" class="text-lg font-bold text-gray-900">REVIEW #47 of 100</h1>
+        <div class="flex gap-2 border-l pl-6">
+          <button onclick="switchExample('heritage')" id="btn-heritage" class="px-3 py-1 text-sm rounded bg-purple-600 text-white">Heritage Example</button>
+          <button onclick="switchExample('safari')" id="btn-safari" class="px-3 py-1 text-sm rounded bg-gray-200 text-gray-700 hover:bg-gray-300">Safari Example</button>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button class="px-4 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 flex items-center gap-1.5">
+          <i data-lucide="save" class="w-4 h-4"></i> Save Draft
+        </button>
+        <button class="px-4 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 flex items-center gap-1.5">
+          <i data-lucide="skip-forward" class="w-4 h-4"></i> Skip
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="px-6 py-6 space-y-4">
+
+    <!-- Question -->
+    <div class="border-2 border-gray-300 bg-white">
+      <div class="bg-gray-100 border-b-2 border-gray-300 px-4 py-2">
+        <h2 class="text-xs font-bold text-gray-700 uppercase tracking-wide">QUESTION</h2>
+      </div>
+      <div class="px-4 py-4">
+        <p id="question-text" class="text-lg text-gray-900"></p>
+      </div>
+    </div>
+
+    <!-- Context Panel -->
+    <div class="border-2 border-gray-300 bg-white">
+      <div class="bg-gray-100 border-b-2 border-gray-300 px-4 py-2">
+        <h2 class="text-xs font-bold text-gray-700 uppercase tracking-wide">CONTEXT PANEL</h2>
+      </div>
+      <div class="grid grid-cols-2 divide-x-2 divide-gray-300">
+        <div class="px-4 py-4">
+          <h3 class="text-xs font-bold text-gray-600 mb-2">AUTOCOMPLETE CLUSTER</h3>
+          <p id="cluster-name" class="font-semibold text-gray-900 mb-1"></p>
+          <p id="variant-count" class="text-sm text-gray-600 mb-3"></p>
+          <div class="text-sm">
+            <p class="font-medium text-gray-700 mb-1">Related phrasings:</p>
+            <div id="related-phrasings"></div>
+          </div>
+        </div>
+        <div class="px-4 py-4">
+          <h3 class="text-xs font-bold text-gray-600 mb-2">JOURNEY CONTEXT</h3>
+          <p class="text-sm text-gray-700 mb-1">Stage: <span id="journey-stage" class="font-semibold"></span></p>
+          <div class="text-sm mb-3">
+            <p class="font-medium text-gray-700 mb-1">Likely next:</p>
+            <div id="likely-next"></div>
+          </div>
+          <p class="text-sm">Market: <span id="market-name" class="font-semibold text-purple-700"></span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Interpretations -->
+    <div class="border-2 border-gray-300 bg-white">
+      <div class="bg-gray-100 border-b-2 border-gray-300 px-4 py-2">
+        <h2 class="text-xs font-bold text-gray-700 uppercase tracking-wide">SYSTEM INTERPRETATIONS</h2>
+      </div>
+      <div id="interpretations-list" class="px-4 py-4 space-y-3"></div>
+    </div>
+
+    <!-- Your Selection -->
+    <div class="border-2 border-gray-300 bg-white">
+      <div class="bg-gray-100 border-b-2 border-gray-300 px-4 py-2">
+        <h2 class="text-xs font-bold text-gray-700 uppercase tracking-wide">YOUR SELECTION</h2>
+      </div>
+      <div class="px-4 py-4">
+        <!-- Interpretation Pills -->
+        <div class="interpretation-pills" id="interpretation-pills-container"></div>
+        
+        <div id="multiple-container" class="bg-gray-50 border border-gray-300 rounded p-3 mb-3 hidden">
+          <p class="text-sm font-semibold text-gray-700 mb-2">If MULTIPLE selected:</p>
+          <div id="multiple-checkboxes" class="flex gap-4"></div>
+        </div>
+
+        <div id="other-container" class="mb-3 hidden">
+          <label class="block text-sm font-semibold text-gray-700 mb-1">If OTHER selected:</label>
+          <input type="text" id="custom-interpretation" class="w-full p-2 border-2 border-gray-300 rounded text-sm" placeholder="Enter custom interpretation here" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Response Preview -->
+    <div class="border-2 border-gray-300 bg-white">
+      <div class="bg-gray-100 border-b-2 border-gray-300 px-4 py-2">
+        <h2 class="text-xs font-bold text-gray-700 uppercase tracking-wide">RESPONSE PREVIEW</h2>
+      </div>
+      <div class="px-4 py-4">
+        <div class="bg-gray-50 border border-gray-300 rounded p-3">
+          <p class="text-xs text-gray-500 mb-2">[TravelAdvisorAgent response displayed here]</p>
+          <div id="response-content" class="line-clamp-6 text-sm text-gray-800 whitespace-pre-line leading-relaxed"></div>
+          <button onclick="toggleFullResponse()" id="toggle-response" class="text-blue-600 text-xs mt-2 hover:underline">[Full response expandable]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Response Quality -->
+    <div class="border-2 border-gray-300 bg-white">
+      <div class="bg-gray-100 border-b-2 border-gray-300 px-4 py-2">
+        <h2 class="text-xs font-bold text-gray-700 uppercase tracking-wide">RESPONSE QUALITY RATING</h2>
+      </div>
+      <div class="px-4 py-4">
+        <p class="text-sm text-gray-700 mb-3">How well does this response serve the customer?</p>
+        
+        <!-- Star Rating -->
+        <div class="rating-category">
+          <div class="stars-container">
+            <div class="flex gap-1">
+              <div class="star" data-value="1" onclick="setQuality(1)" onmouseover="hoverQuality(1)" onmouseout="resetQualityHover()">
+                <i data-lucide="star" class="w-7 h-7"></i>
+              </div>
+              <div class="star" data-value="2" onclick="setQuality(2)" onmouseover="hoverQuality(2)" onmouseout="resetQualityHover()">
+                <i data-lucide="star" class="w-7 h-7"></i>
+              </div>
+              <div class="star" data-value="3" onclick="setQuality(3)" onmouseover="hoverQuality(3)" onmouseout="resetQualityHover()">
+                <i data-lucide="star" class="w-7 h-7"></i>
+              </div>
+              <div class="star" data-value="4" onclick="setQuality(4)" onmouseover="hoverQuality(4)" onmouseout="resetQualityHover()">
+                <i data-lucide="star" class="w-7 h-7"></i>
+              </div>
+              <div class="star" data-value="5" onclick="setQuality(5)" onmouseover="hoverQuality(5)" onmouseout="resetQualityHover()">
+                <i data-lucide="star" class="w-7 h-7"></i>
+              </div>
+            </div>
+            <div class="star-label" id="quality-label">Not rated</div>
+          </div>
+          <div class="star-description" id="quality-description">
+            Hover over stars to see rating descriptions
+          </div>
+        </div>
+        
+        <div class="quality-definitions">
+          <div id="definition-1" class="definition-item">
+            <strong>1 (Poor):</strong> Response is confusing, wrong tone, missing critical information, or could harm customer relationship
+          </div>
+          <div id="definition-2" class="definition-item">
+            <strong>2 (Below Average):</strong> Response has noticeable issues but is understandable; customer might be frustrated
+          </div>
+          <div id="definition-3" class="definition-item">
+            <strong>3 (Acceptable):</strong> Response is adequate and professional; meets minimum bar
+          </div>
+          <div id="definition-4" class="definition-item">
+            <strong>4 (Good):</strong> Response is clear, helpful, and uses appropriate tone for market segment
+          </div>
+          <div id="definition-5" class="definition-item">
+            <strong>5 (Excellent):</strong> Response could be sent to customer as-is; demonstrates ideal brand voice
+          </div>
+        </div>
+
+        <div id="response-notes-container" class="mt-3 pt-3 border-t border-gray-300 hidden">
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Response notes (required if rating 1-2): <span class="text-red-600">*</span></label>
+          <input type="text" id="response-notes" class="w-full p-2 border-2 border-gray-300 rounded text-sm" placeholder="Enter notes about response quality issues" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Contrastive Reasoning -->
+    <div class="border-2 border-gray-300 bg-white">
+      <div class="bg-gray-100 border-b-2 border-gray-300 px-4 py-2">
+        <h2 class="text-xs font-bold text-gray-700 uppercase tracking-wide">CONTRASTIVE REASONING</h2>
+      </div>
+      <div class="px-4 py-4">
+        <p class="text-sm text-gray-700 mb-3">Explain why the selected interpretation is correct and others aren't. This reasoning becomes part of the few-shot example.</p>
+        <textarea id="contrastive-reasoning" class="w-full p-3 border-2 border-gray-300 rounded text-sm font-mono leading-relaxed" rows="6" placeholder="The combination of 'Black American woman' with 'alone' signals..."></textarea>
+        <p class="text-xs text-gray-500 mt-1"><span id="reasoning-char-count">0</span> characters - Min 50 characters, aim for 100-200</p>
+      </div>
+    </div>
+
+    <!-- Review Metadata -->
+    <div class="border-2 border-gray-300 bg-white">
+      <div class="bg-gray-100 border-b-2 border-gray-300 px-4 py-2">
+        <h2 class="text-xs font-bold text-gray-700 uppercase tracking-wide">REVIEW METADATA</h2>
+      </div>
+      <div class="px-4 py-4 space-y-6">
+        <div class="pb-4 border-b border-gray-300">
+          <h3 class="text-sm font-bold text-gray-700 mb-1">TEACHING VALUE RATING</h3>
+          <p class="text-sm text-gray-600 mb-3">How instructive is this example for the system to learn from? High-value examples (4-5) become anchor few-shots and are retrieved preferentially.</p>
+          
+          <!-- Teaching Value Star Rating -->
+          <div class="rating-category">
+            <div class="stars-container teaching-stars">
+              <div class="flex gap-1">
+                <div class="star" data-value="1" onclick="setTeachingValue(1)" onmouseover="hoverTeaching(1)" onmouseout="resetTeachingHover()">
+                  <i data-lucide="star" class="w-6 h-6"></i>
+                </div>
+                <div class="star" data-value="2" onclick="setTeachingValue(2)" onmouseover="hoverTeaching(2)" onmouseout="resetTeachingHover()">
+                  <i data-lucide="star" class="w-6 h-6"></i>
+                </div>
+                <div class="star" data-value="3" onclick="setTeachingValue(3)" onmouseover="hoverTeaching(3)" onmouseout="resetTeachingHover()">
+                  <i data-lucide="star" class="w-6 h-6"></i>
+                </div>
+                <div class="star" data-value="4" onclick="setTeachingValue(4)" onmouseover="hoverTeaching(4)" onmouseout="resetTeachingHover()">
+                  <i data-lucide="star" class="w-6 h-6"></i>
+                </div>
+                <div class="star" data-value="5" onclick="setTeachingValue(5)" onmouseover="hoverTeaching(5)" onmouseout="resetTeachingHover()">
+                  <i data-lucide="star" class="w-6 h-6"></i>
+                </div>
+              </div>
+              <div class="star-label" id="teaching-label">Standard (3)</div>
+            </div>
+            <div class="star-description" id="teaching-description">
+              Rate 4-5 for nuanced cases, emotional complexity, or unusual phrasings
+            </div>
+          </div>
+          
+          <div class="flex items-start gap-2 mt-3 p-3 bg-amber-50 border border-amber-200 rounded">
+            <i data-lucide="lightbulb" class="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0"></i>
+            <p class="text-xs text-amber-800">High teaching value (4-5) examples are prioritized in future retrievals and become anchor few-shots for similar queries.</p>
+          </div>
+        </div>
+
+        <div class="pb-4 border-b border-gray-300">
+          <h3 class="text-sm font-bold text-gray-700 mb-1">MISINTERPRETATION PATTERN (if marking system wrong)</h3>
+          <p class="text-sm text-gray-600 mb-2">Is this a recurring pattern you've noticed? Select all that apply.</p>
+          <div id="pattern-pills" class="pattern-pills mb-2"></div>
+          <div id="pattern-notes-container" class="hidden">
+            <label class="block text-sm text-gray-700 mb-1">Pattern notes:</label>
+            <input type="text" id="pattern-notes" class="w-full p-2 border-2 border-gray-300 rounded text-sm" placeholder="Enter pattern notes here" />
+          </div>
+        </div>
+
+        <!-- NEW: Engagement Signal Tracking -->
+        <div>
+          <h3 class="text-sm font-bold text-gray-700 mb-1">ENGAGEMENT SIGNAL TRACKING</h3>
+          <p class="text-sm text-gray-600 mb-3">Observed customer engagement signals from this interaction (used for learning loop weighting).</p>
+          <div class="engagement-grid">
+            <label class="flex items-center gap-2">
+              <input type="checkbox" id="eng-positive" />
+              <span class="text-sm">Positive response (continued conversation, asked follow-up)</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <input type="checkbox" id="eng-neutral" />
+              <span class="text-sm">Neutral / one-off reply</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <input type="checkbox" id="eng-negative" />
+              <span class="text-sm">Negative / frustrated or stopped replying</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <input type="checkbox" id="eng-booked" />
+              <span class="text-sm">Led to booking or strong intent</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="border-2 border-gray-300 bg-white">
+      <div class="px-4 py-4 flex items-center justify-between">
+        <div id="submit-warning" class="flex items-center gap-2 text-amber-700 hidden">
+          <i data-lucide="alert-circle" class="w-4 h-4"></i>
+          <span class="text-sm">Complete all required fields to submit</span>
+        </div>
+        <div class="flex gap-3">
+          <button class="px-6 py-2 text-sm text-gray-700 bg-white border-2 border-gray-300 rounded hover:bg-gray-50">Save Draft</button>
+          <button class="px-6 py-2 text-sm text-gray-700 bg-white border-2 border-gray-300 rounded hover:bg-gray-50">Skip</button>
+          <button id="submit-btn" disabled class="px-6 py-2 text-sm font-semibold rounded flex items-center gap-2 bg-gray-300 text-gray-500 cursor-not-allowed border-2 border-gray-400">
+            Submit & Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Initialize Lucide icons
+  lucide.createIcons();
+
+  // Data
+  const examples = {
+    heritage: {
+      reviewNumber: 47,
+      question: "Is Ghana safe for a Black American woman traveling alone?",
+      marketLabel: "Motherland Discovery",
+      cluster: { name: "Ghana Diaspora Safety", variantCount: 47, relatedPhrasings: ["Ghana travel African American", "Africa safe Black tourists"] },
+      journey: { stage: "Consideration", likelyNext: ["Ghana visa requirements", "Best time to visit Ghana", "Ghana travel cost"], market: "Motherland Discovery" },
+      interpretations: [
+        { code: "Diaspora anxiety", confidence: 0.45, description: "Seeking reassurance about belonging and acceptance as a person of African descent returning to ancestral homeland" },
+        { code: "Safety Concern", confidence: 0.35, description: "Genuine question about physical safety, crime, health risks" },
+        { code: "Solo Female Travel", confidence: 0.20, description: "Gender-specific safety considerations for woman traveling alone" }
+      ],
+      responsePreview: `Ghana is remarkably welcoming to visitors from the African diaspora, especially women. Many solo female travelers from the US describe feeling an unexpected sense of homecoming and belonging. The phrase "Akwaaba" (welcome home) isn't just a greeting—it reflects a genuine cultural embrace. Safety-wise, Ghana ranks among Africa's most stable democracies. Accra and major tourist areas have visible security, and locals often look out for diaspora visitors. That said, standard travel precautions apply: avoid displaying wealth, use registered taxis, and trust your instincts. What makes Ghana particularly special for Black American women is the emotional safety—the profound experience of being in the majority, of not standing out, of walking through spaces where your presence is normalized rather than questioned. This psychological shift often matters more than typical safety metrics.`
+    },
+    safari: {
+      reviewNumber: 73,
+      question: "Is a safari in Tanzania worth the money or is it overpriced?",
+      marketLabel: "Majestic Africa",
+      cluster: { name: "safari_cost_value", variantCount: 89, relatedPhrasings: ["African safari cost", "Is safari expensive", "Safari worth it"] },
+      journey: { stage: "Evaluation", likelyNext: ["Tanzania safari packages", "Best time for Tanzania safari", "Tanzania vs Kenya safari"], market: "Majestic Africa" },
+      interpretations: [
+        { code: "budget_concern", confidence: 0.55, description: "Worried about overall cost, seeking price justification" },
+        { code: "value_seeking", confidence: 0.30, description: "Wants to understand what makes safari worthwhile" },
+        { code: "luxury_comparison", confidence: 0.15, description: "Comparing safari to other luxury travel options" }
+      ],
+      responsePreview: `A Tanzania safari is one of the few travel experiences that genuinely delivers more than promised. The Serengeti migration isn't just wildlife viewing—it's witnessing one of Earth's great natural spectacles. What makes safari "worth it" isn't the cost per day, but what you carry home: the sound of lions at dawn, the scale of the African sky, moments that become reference points in your life. The price reflects genuine value: expert guides who read animal behavior like a language, lodges positioned at migration crossings, small group sizes that enable flexibility. You're not paying for luxury (though that's included)—you're paying for access to something increasingly rare: untouched wilderness on a biblical scale. Most guests tell us afterwards they wish they'd added more days. That's not upselling—it's recognizing that safari operates on a different time scale. Three days gives you highlights. Seven days gives you the rhythm of the bush, the privilege of patience, encounters you'll never forget.`
+    }
+  };
+
+  let currentExample = examples.heritage;
+  let showFullResponse = false;
+  let selectedInterpretation = "";
+  let responseQuality = 0;
+  let teachingValue = 3;
+  let multipleSelections = {};
+  let contrastiveReasoning = "";
+  let misinterpretationPatterns = [];
+  
+  // Pattern definitions
+  const patterns = [
+    { id: "no_pattern", label: "Not a pattern / First time" },
+    { id: "safety_belonging", label: "Safety vs Belonging confusion" },
+    { id: "price_value", label: "Price vs Value confusion" },
+    { id: "logistics_emotion", label: "Logistics vs Emotion" },
+    { id: "individual_family", label: "Individual vs Family dynamics" },
+    { id: "heritage_safari", label: "Heritage vs Safari routing" },
+    { id: "too_literal", label: "Too literal interpretation" },
+    { id: "over_disambiguation", label: "Over-disambiguation" },
+    { id: "other", label: "Other (describe below)" }
+  ];
+  
+  const qualityDefinitions = {
+    1: { label: "Poor", description: "Response is confusing, wrong tone, missing critical information, or could harm customer relationship" },
+    2: { label: "Below Average", description: "Response has noticeable issues but is understandable; customer might be frustrated" },
+    3: { label: "Acceptable", description: "Response is adequate and professional; meets minimum bar" },
+    4: { label: "Good", description: "Response is clear, helpful, and uses appropriate tone for market segment" },
+    5: { label: "Excellent", description: "Response could be sent to customer as-is; demonstrates ideal brand voice" }
+  };
+  
+  const teachingDefinitions = {
+    1: { label: "Obvious case", description: "Basic example with clear interpretation" },
+    2: { label: "Routine", description: "Standard case that follows common patterns" },
+    3: { label: "Standard", description: "Typical example for general learning" },
+    4: { label: "Instructive", description: "Shows important pattern or nuance" },
+    5: { label: "Exceptional", description: "Anchor example for complex reasoning" }
+  };
+
+  function switchExample(type) {
+    currentExample = examples[type];
+    document.getElementById("btn-heritage").classList.toggle("bg-purple-600", type === "heritage");
+    document.getElementById("btn-heritage").classList.toggle("text-white", type === "heritage");
+    document.getElementById("btn-heritage").classList.toggle("bg-gray-200", type !== "heritage");
+    document.getElementById("btn-heritage").classList.toggle("text-gray-700", type !== "heritage");
+
+    document.getElementById("btn-safari").classList.toggle("bg-blue-600", type === "safari");
+    document.getElementById("btn-safari").classList.toggle("text-white", type === "safari");
+    document.getElementById("btn-safari").classList.toggle("bg-gray-200", type !== "safari");
+    document.getElementById("btn-safari").classList.toggle("text-gray-700", type !== "safari");
+
+    // Reset on switch
+    selectedInterpretation = "";
+    responseQuality = 0;
+    multipleSelections = {};
+    misinterpretationPatterns = [];
+    
+    render();
+  }
+
+  function render() {
+    document.getElementById("review-title").textContent = `REVIEW #${currentExample.reviewNumber} of 100`;
+    document.getElementById("question-text").textContent = `"${currentExample.question}"`;
+    document.getElementById("cluster-name").textContent = currentExample.cluster.name || "No cluster matched";
+    document.getElementById("variant-count").textContent = currentExample.cluster.variantCount ? `${currentExample.cluster.variantCount} variants` : "N/A";
+    document.getElementById("journey-stage").textContent = currentExample.journey.stage;
+    document.getElementById("market-name").textContent = currentExample.journey.market;
+    document.getElementById("market-name").className = currentExample.journey.market.includes("Motherland") ? "font-semibold text-purple-700" : "font-semibold text-blue-700";
+
+    document.getElementById("related-phrasings").innerHTML = currentExample.cluster.relatedPhrasings.map(p => `<p class="text-gray-600">- ${p}</p>`).join("");
+    document.getElementById("likely-next").innerHTML = currentExample.journey.likelyNext.map(n => `<p class="text-gray-600">- ${n}</p>`).join("");
+
+    const interpList = document.getElementById("interpretations-list");
+    interpList.innerHTML = currentExample.interpretations.map((i, idx) => `
+      <div class="flex items-start gap-3 pb-3 border-b border-gray-200 ${idx === currentExample.interpretations.length - 1 ? '' : ''}">
+        <div class="flex items-center mt-1"><div class="w-4 h-4 rounded-full border-2 border-gray-400 bg-white"></div></div>
+        <div class="flex-1">
+          <div class="mb-1"><span class="font-semibold text-gray-900">${i.code}</span> <span class="text-gray-600 ml-2">(${i.confidence.toFixed(2)})</span></div>
+          <p class="text-sm text-gray-700 leading-relaxed">${i.description}</p>
+        </div>
+      </div>
+    `).join("");
+
+    const pillsContainer = document.getElementById("interpretation-pills-container");
+    pillsContainer.innerHTML = `
+      ${currentExample.interpretations.map((i, idx) => `
+        <button type="button" onclick="selectInterpretation('${i.code}')" 
+                class="interpretation-pill ${selectedInterpretation === i.code ? 'selected' : ''}">
+          ${i.code} ${idx === 0 ? '← Primary' : ''}
+        </button>
+      `).join('')}
+      <button type="button" onclick="selectInterpretation('MULTIPLE')" 
+              class="interpretation-pill special ${selectedInterpretation === 'MULTIPLE' ? 'selected' : ''}">
+        MULTIPLE
+      </button>
+      <button type="button" onclick="selectInterpretation('OTHER')" 
+              class="interpretation-pill special ${selectedInterpretation === 'OTHER' ? 'selected' : ''}">
+        OTHER
+      </button>
+    `;
+
+    document.getElementById("multiple-container").classList.toggle("hidden", selectedInterpretation !== "MULTIPLE");
+    document.getElementById("other-container").classList.toggle("hidden", selectedInterpretation !== "OTHER");
+    
+    if (selectedInterpretation === "MULTIPLE") {
+      const container = document.getElementById("multiple-checkboxes");
+      container.innerHTML = currentExample.interpretations.map(i => `
+        <label class="flex items-center gap-2">
+          <input type="checkbox" onchange="toggleMultiple('${i.code}')" ${multipleSelections[i.code] ? 'checked' : ''}/>
+          <span class="text-sm text-gray-900">${i.code}</span>
+        </label>
+      `).join("");
+    }
+
+    const content = document.getElementById("response-content");
+    content.textContent = currentExample.responsePreview;
+    content.classList.toggle("line-clamp-6", !showFullResponse);
+    document.getElementById("toggle-response").textContent = showFullResponse ? "[Collapse]" : "[Expand full response]";
+
+    updateQualityStars();
+    updateTeachingStars();
+
+    const qualityDesc = document.getElementById("quality-description");
+    if (responseQuality > 0) {
+      qualityDesc.textContent = qualityDefinitions[responseQuality].description;
+    } else {
+      qualityDesc.textContent = "Hover over stars to see rating descriptions";
+    }
+
+    const teachingDesc = document.getElementById("teaching-description");
+    teachingDesc.textContent = teachingDefinitions[teachingValue].description;
+
+    const patternPills = document.getElementById("pattern-pills");
+    patternPills.innerHTML = patterns.map(p => `
+      <button type="button" onclick="selectPattern('${p.id}')" 
+              class="pattern-pill ${misinterpretationPatterns.includes(p.id) ? 'multi-selected' : ''}">
+        ${p.label}
+      </button>
+    `).join('');
+
+    const hasOtherSelected = misinterpretationPatterns.includes("other");
+    const hasNoPatternSelected = misinterpretationPatterns.includes("no_pattern");
+    const shouldShowNotes = hasOtherSelected && !hasNoPatternSelected;
+    document.getElementById("pattern-notes-container").classList.toggle("hidden", !shouldShowNotes);
+
+    updateSubmitButton();
+  }
+
+  function selectInterpretation(code) {
+    selectedInterpretation = code;
+    render();
+  }
+
+  function selectPattern(patternId) {
+    const index = misinterpretationPatterns.indexOf(patternId);
+    if (index === -1) {
+      misinterpretationPatterns.push(patternId);
+    } else {
+      misinterpretationPatterns.splice(index, 1);
+    }
+    render();
+  }
+
+  function setQuality(value) {
+    responseQuality = value;
+    document.getElementById("quality-label").textContent = `${value} (${qualityDefinitions[value].label})`;
+    document.getElementById("quality-description").textContent = qualityDefinitions[value].description;
+    
+    document.querySelectorAll('.definition-item').forEach(item => item.classList.remove('active'));
+    document.getElementById(`definition-${value}`).classList.add('active');
+    
+    document.getElementById("response-notes-container").classList.toggle("hidden", value > 2);
+    
+    updateQualityStars();
+    updateSubmitButton();
+  }
+
+  function hoverQuality(value) { /* unchanged for brevity */ }
+  function resetQualityHover() { /* unchanged for brevity */ }
+
+  function updateQualityStars() {
+    const stars = document.querySelectorAll('.rating-category:first-child .star');
+    const label = document.getElementById("quality-label");
+    
+    stars.forEach((star, index) => {
+      star.classList.toggle('active', responseQuality > 0 && index < responseQuality);
+    });
+    
+    if (responseQuality > 0) {
+      label.textContent = `${responseQuality} (${qualityDefinitions[responseQuality].label})`;
+      document.querySelectorAll('.definition-item').forEach(item => item.classList.remove('active'));
+      document.getElementById(`definition-${responseQuality}`).classList.add('active');
+    } else {
+      label.textContent = "Not rated";
+    }
+    lucide.createIcons();
+  }
+
+  function setTeachingValue(value) {
+    teachingValue = value;
+    document.getElementById("teaching-label").textContent = `${value} (${teachingDefinitions[value].label})`;
+    document.getElementById("teaching-description").textContent = teachingDefinitions[teachingValue].description;
+    updateTeachingStars();
+  }
+
+  function updateTeachingStars() {
+    const stars = document.querySelectorAll('.teaching-stars .star');
+    stars.forEach((star, index) => {
+      star.classList.toggle('active', index < teachingValue);
+    });
+    lucide.createIcons();
+  }
+
+  function toggleFullResponse() {
+    showFullResponse = !showFullResponse;
+    render();
+  }
+
+  function toggleMultiple(code) {
+    multipleSelections[code] = !multipleSelections[code];
+  }
+
+  document.getElementById("contrastive-reasoning").addEventListener("input", function() {
+    contrastiveReasoning = this.value;
+    document.getElementById("reasoning-char-count").textContent = this.value.length;
+    updateSubmitButton();
+  });
+
+  function updateSubmitButton() {
+    const notesFilled = responseQuality <= 2 ? document.getElementById("response-notes").value.length > 0 : true;
+    const canSubmit = selectedInterpretation &&
+                      contrastiveReasoning.length >= 50 &&
+                      responseQuality > 0 &&
+                      notesFilled;
+
+    const btn = document.getElementById("submit-btn");
+    const warning = document.getElementById("submit-warning");
+
+    if (canSubmit) {
+      btn.disabled = false;
+      btn.className = "px-6 py-2 text-sm font-semibold rounded flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700 border-2 border-blue-700";
+      warning.classList.add("hidden");
+    } else {
+      btn.disabled = true;
+      btn.className = "px-6 py-2 text-sm font-semibold rounded flex items-center gap-2 bg-gray-300 text-gray-500 cursor-not-allowed border-2 border-gray-400";
+      warning.classList.remove("hidden");
+    }
+  }
+
+  // Initial render
+  render();
+</script>
+</body>
+</html>
+<script>
+  // API Functions for real data integration
+  let currentInquiry = null;
+  let reviewStartTime = new Date().toISOString();
+
+  async function loadInquiry(inquiryId) {
+    try {
+      const response = await fetch(`/api/v1/review/question/${inquiryId}/`);
+      const data = await response.json();
+      
+      if (response.ok) {
+        currentInquiry = data;
+        reviewStartTime = new Date().toISOString();
+        renderRealData();
+      } else {
+        console.error('Error loading inquiry:', data.error);
+        alert('Error loading inquiry: ' + data.error);
+      }
+    } catch (error) {
+      console.error('Network error:', error);
+      alert('Network error loading inquiry');
+    }
+  }
+
+  function renderRealData() {
+    if (!currentInquiry) return;
+    
+    // Update title and question
+    document.getElementById("review-title").textContent = `REVIEW - Question ID: ${currentInquiry.question.id}`;
+    document.getElementById("question-text").textContent = `"${currentInquiry.question.text}"`;
+    
+    // Update context panel
+    const cluster = currentInquiry.context.cluster || {};
+    const journey = currentInquiry.context.journey || {};
+    
+    document.getElementById("cluster-name").textContent = cluster.name || "No cluster matched";
+    document.getElementById("variant-count").textContent = cluster.variant_count ? `${cluster.variant_count} variants` : "N/A";
+    document.getElementById("journey-stage").textContent = journey.stage || "Unknown";
+    document.getElementById("market-name").textContent = journey.market || currentInquiry.question.market_segment;
+    
+    // Update related phrasings
+    const relatedPhrasings = document.getElementById("related-phrasings");
+    if (cluster.related_phrasings && cluster.related_phrasings.length > 0) {
+      relatedPhrasings.innerHTML = cluster.related_phrasings.map(p => `<p class="text-gray-600">- ${p}</p>`).join("");
+    } else {
+      relatedPhrasings.innerHTML = '<p class="text-gray-600">- No related phrasings available</p>';
+    }
+    
+    // Update likely next
+    const likelyNext = document.getElementById("likely-next");
+    if (journey.likely_next && journey.likely_next.length > 0) {
+      likelyNext.innerHTML = journey.likely_next.map(n => `<p class="text-gray-600">- ${n}</p>`).join("");
+    } else {
+      likelyNext.innerHTML = '<p class="text-gray-600">- No predictions available</p>';
+    }
+
+    // Update interpretations
+    const interpList = document.getElementById("interpretations-list");
+    if (currentInquiry.interpretations && currentInquiry.interpretations.length > 0) {
+      interpList.innerHTML = currentInquiry.interpretations.map((i, idx) => `
+        <div class="flex items-start gap-3 pb-3 ${idx < currentInquiry.interpretations.length - 1 ? 'border-b border-gray-200' : ''}">
+          <div class="flex items-center mt-1"><div class="w-4 h-4 rounded-full border-2 border-gray-400 bg-white"></div></div>
+          <div class="flex-1">
+            <div class="mb-1">
+              <span class="font-semibold text-gray-900">${i.category || i.code}</span> 
+              <span class="text-gray-600 ml-2">(${(i.probability || i.confidence || 0).toFixed(2)})</span>
+            </div>
+            <p class="text-sm text-gray-700 leading-relaxed">${i.reasoning || i.description || 'No description available'}</p>
+          </div>
+        </div>
+      `).join("");
+    } else {
+      interpList.innerHTML = '<p class="text-gray-600">No interpretations available</p>';
+    }
+
+    // Update interpretation pills
+    const pillsContainer = document.getElementById("interpretation-pills-container");
+    let pillsHtml = '';
+    
+    if (currentInquiry.interpretations && currentInquiry.interpretations.length > 0) {
+      pillsHtml = currentInquiry.interpretations.map((i, idx) => `
+        <button type="button" onclick="selectInterpretation('${i.category || i.code}')" 
+                class="interpretation-pill ${selectedInterpretation === (i.category || i.code) ? 'selected' : ''}">
+          ${i.category || i.code} ${idx === 0 ? '← Primary' : ''}
+        </button>
+      `).join('');
+    }
+    
+    pillsHtml += `
+      <button type="button" onclick="selectInterpretation('MULTIPLE')" 
+              class="interpretation-pill special ${selectedInterpretation === 'MULTIPLE' ? 'selected' : ''}">
+        MULTIPLE
+      </button>
+      <button type="button" onclick="selectInterpretation('OTHER')" 
+              class="interpretation-pill special ${selectedInterpretation === 'OTHER' ? 'selected' : ''}">
+        OTHER
+      </button>
+    `;
+    
+    pillsContainer.innerHTML = pillsHtml;
+
+    // Update response preview
+    const content = document.getElementById("ai-response-content") || document.getElementById("response-content");
+    if (content) {
+      content.textContent = currentInquiry.response_preview || "No response available";
+      content.classList.toggle("line-clamp-6", !showFullResponse);
+    }
+    const toggleBtn = document.getElementById("toggle-response");
+    if (toggleBtn) {
+      toggleBtn.textContent = showFullResponse ? "[Collapse]" : "[Expand full response]";
+    }
+
+    // Update other UI elements
+    updateQualityStars();
+    updateTeachingStars();
+    updatePatternPills();
+    updateSubmitButton();
+  }
+
+  async function submitReview() {
+    if (!currentInquiry) {
+      alert('No inquiry loaded for review');
+      return;
+    }
+
+    const reviewData = {
+      reviewer_id: 'michael',
+      selected_interpretation: selectedInterpretation,
+      selected_codes: selectedInterpretation === 'MULTIPLE' ? Object.keys(multipleSelections).filter(k => multipleSelections[k]) : [],
+      custom_interpretation: selectedInterpretation === 'OTHER' ? document.getElementById('custom-interpretation').value : '',
+      contrastive_reasoning: contrastiveReasoning,
+      response_quality_rating: responseQuality,
+      response_quality_notes: document.getElementById('response-notes').value,
+      teaching_value: teachingValue,
+      misinterpretation_patterns: misinterpretationPatterns,
+      pattern_notes: document.getElementById('pattern-notes').value,
+      autocomplete_cluster: currentInquiry.context.cluster?.name || '',
+      journey_stage: currentInquiry.context.journey?.stage || '',
+      market_segment: currentInquiry.question.market_segment,
+      review_started_at: reviewStartTime
+    };
+
+    try {
+      const response = await fetch(`/api/v1/review/question/${currentInquiry.question.id}/submit/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify(reviewData)
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        if (result.next_question_id) {
+          // Load next question
+          await loadInquiry(result.next_question_id);
+          // Reset form
+          selectedInterpretation = "";
+          responseQuality = 0;
+          teachingValue = 3;
+          multipleSelections = {};
+          contrastiveReasoning = "";
+          misinterpretationPatterns = [];
+          document.getElementById('contrastive-reasoning').value = '';
+          document.getElementById('response-notes').value = '';
+          document.getElementById('pattern-notes').value = '';
+        } else {
+          alert('Review submitted successfully! No more questions in queue.');
+        }
+      } else {
+        alert('Error submitting review: ' + result.error);
+      }
+    } catch (error) {
+      console.error('Error submitting review:', error);
+      alert('Network error submitting review');
+    }
+  }
+
+  // Utility function to get CSRF token
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  // Initialize with real data if inquiry_id is provided in URL
+  function initializeWithRealData() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const inquiryId = urlParams.get('inquiry_id');
+    
+    if (inquiryId) {
+      loadInquiry(inquiryId);
+      return;
+    }
+    
+    // Try to load from queue
+    fetch('/api/v1/review/queue/')
+      .then(response => response.json())
+      .then(data => {
+        if (data.pending && data.pending.length > 0) {
+          loadInquiry(data.pending[0].inquiry_id);
+        } else {
+          showNoDataMessage();
+        }
+      })
+      .catch(error => {
+        console.error('Error loading queue:', error);
+        showNoDataMessage();
+      });
+  }
+
+  function showNoDataMessage() {
+    document.getElementById("review-title").textContent = "No Reviews Available";
+    document.getElementById("question-text").textContent = "No inquiries are currently available for review. Please check back later or contact your administrator.";
+    
+    // Hide other sections
+    document.querySelectorAll('.border-2.border-gray-300.bg-white').forEach((section, index) => {
+      if (index > 0) section.style.display = 'none';
+    });
+  }
+
+  // Update submit button to use real API only
+  const originalSubmitBtn = document.getElementById('submit-btn');
+  if (originalSubmitBtn) {
+    originalSubmitBtn.onclick = function() {
+      if (currentInquiry) {
+        submitReview();
+      } else {
+        alert('No inquiry data available for submission');
+      }
+    };
+  }
+
+  // Try to load real data on page load
+  document.addEventListener('DOMContentLoaded', initializeWithRealData);
+</script>

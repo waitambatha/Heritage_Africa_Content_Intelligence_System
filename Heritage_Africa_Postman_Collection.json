@@ -1,0 +1,172 @@
+{
+  "info": {
+    "name": "Heritage Africa API",
+    "description": "Heritage Africa Content Intelligence System API endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Travel Advisor Standalone",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"I'm thinking about visiting Ghana but I'm not sure if I'll fit in. What should I expect?\",\n  \"customer_id\": \"test_user_123\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/travel_advisor/ask/",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "travel_advisor",
+            "ask",
+            ""
+          ]
+        },
+        "description": "Get travel advisor response from just a question"
+      }
+    },
+    {
+      "name": "Full System Integration",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"What if I don't feel African enough to go to Ghana?\",\n  \"customer_id\": \"test_user_456\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/v1/complete/",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "v1",
+            "complete",
+            ""
+          ]
+        },
+        "description": "Complete system processing with evaluation, profiling, and response generation"
+      }
+    },
+    {
+      "name": "Test Questions Collection",
+      "item": [
+        {
+          "name": "Heritage Anxiety Question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"I'm biracial and worried I won't be accepted in Ghana. Should I still go?\",\n  \"customer_id\": \"biracial_user\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/v1/complete/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "v1",
+                "complete",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Safety Concern Question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Is it safe for a solo female traveler to visit Kenya?\",\n  \"customer_id\": \"solo_female_traveler\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/travel_advisor/ask/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "travel_advisor",
+                "ask",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Price Inquiry Question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"How much does a 10-day trip to Ghana typically cost?\",\n  \"customer_id\": \"price_shopper\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/v1/complete/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "v1",
+                "complete",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    }
+  ]
+}
